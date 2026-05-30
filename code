@@ -1,0 +1,238 @@
+# ==========================================
+# U.S Passenger Mobility Data Analysis
+# Simple Version using OOP
+# ==========================================
+
+# Import Libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# ==========================================
+# LOAD DATASET
+# ==========================================
+
+try:
+    df = pd.read_csv(
+        "Pocket_Guide_to_Transportation-Moving_People (1).csv"
+    )
+    print("File Loaded Successfully")
+
+except FileNotFoundError:
+    print("File Not Found")
+    exit()
+
+# ==========================================
+# DATA CLEANING CLASS
+# ==========================================
+
+class DataCleaner:
+
+    def __init__(self, data):
+        self.df = data
+
+    def clean_data(self):
+
+        # Remove extra spaces in column names
+        self.df.columns = self.df.columns.str.strip()
+
+        # Convert columns to numeric
+        self.df['Year'] = pd.to_numeric(
+            self.df['Year'],
+            errors='coerce'
+        )
+
+        self.df['Value'] = pd.to_numeric(
+            self.df['Value'],
+            errors='coerce'
+        )
+
+        # Remove missing values
+        self.df.dropna(
+            subset=['Year', 'Value', 'Mode'],
+            inplace=True
+        )
+
+        return self.df
+
+
+# ==========================================
+# ANALYSIS CLASS
+# ==========================================
+
+class MobilityAnalysis:
+
+    def __init__(self, data):
+        self.df = data
+
+    def total_transport(self):
+
+        print("\nTotal Transport Value")
+
+        print(
+            self.df.groupby('Mode')['Value']
+            .sum()
+        )
+
+    def average_transport(self):
+
+        print("\nAverage Transport Value")
+
+        print(
+            self.df.groupby('Mode')['Value']
+            .mean()
+        )
+
+    def highest_year(self):
+
+        yearly = (
+            self.df.groupby('Year')['Value']
+            .sum()
+        )
+
+        print("\nHighest Mobility Year:")
+        print(yearly.idxmax())
+
+    def growth_rate(self):
+
+        if '% Change from Previous Year' in self.df.columns:
+
+            self.df[
+                '% Change from Previous Year'
+            ] = pd.to_numeric(
+                self.df[
+                    '% Change from Previous Year'
+                ],
+                errors='coerce'
+            )
+
+            print("\nAverage Growth Rate")
+
+            print(
+                self.df.groupby('Mode')
+                ['% Change from Previous Year']
+                .mean()
+            )
+
+
+# ==========================================
+# VISUALIZATION CLASS
+# ==========================================
+
+class MobilityVisualization:
+
+    def __init__(self, data):
+        self.df = data
+
+    # Bar Chart
+    def bar_chart(self):
+
+        plt.figure(figsize=(10,5))
+
+        sns.barplot(
+            x='Mode',
+            y='Value',
+            data=self.df
+        )
+
+        plt.title("Transport Value by Mode")
+        plt.xlabel("Transport Mode")
+        plt.ylabel("Value")
+
+        plt.xticks(rotation=45)
+
+        plt.show()
+
+    # Line Chart
+    def line_chart(self):
+
+        plt.figure(figsize=(12,6))
+
+        sns.lineplot(
+            x='Year',
+            y='Value',
+            hue='Mode',
+            data=self.df
+        )
+
+        plt.title("Yearly Transport Trend")
+        plt.xlabel("Year")
+        plt.ylabel("Value")
+
+        plt.show()
+
+    # Pie Chart
+    
+    def pie_chart(self):
+
+        mode_data = (
+            self.df.groupby('Mode')['Value']
+            .sum()
+        )
+
+        plt.figure(figsize=(12,12))
+
+        plt.pie(
+            mode_data,
+            labels=mode_data.index,
+            autopct='%1.1f%%'
+        )
+
+        plt.title("Transport Distribution")
+
+        plt.show()
+
+    
+# ==========================================
+# CLEAN DATA
+# ==========================================
+
+cleaner = DataCleaner(df)
+
+cleaned_df = cleaner.clean_data()
+
+print("\nCleaned Dataset Shape:")
+print(cleaned_df.shape)
+
+
+# ==========================================
+# ANALYSIS
+# ==========================================
+
+analysis = MobilityAnalysis(cleaned_df)
+
+analysis.total_transport()
+analysis.average_transport()
+analysis.highest_year()
+analysis.growth_rate()
+
+
+# ==========================================
+# VISUALIZATION
+# ==========================================
+
+visual = MobilityVisualization(cleaned_df)
+
+visual.bar_chart()
+visual.line_chart()
+visual.pie_chart()
+
+
+# ==========================================
+# CONCLUSION
+# ==========================================
+
+print("\n====================================")
+print("CONCLUSION")
+print("====================================")
+
+print("""
+The analysis of U.S passenger mobility data
+shows trends in different transport modes.
+
+The dataset helps compare yearly transport
+usage, growth rate, and mobility patterns.
+
+Visualization makes it easier to understand
+transport distribution and yearly changes.
+""")
