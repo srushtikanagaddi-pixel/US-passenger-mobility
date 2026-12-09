@@ -13,3 +13,12 @@ cd Desktop
 • git status
 • git log --oneline --graph --all
 • git push origin main
+
+cd ~/Desktop
+• git clone <repository-URL>
+• ls
+• cd git-clone-lab
+• ls
+• git status
+• git remote -v
+• git log --oneline
